@@ -1,3 +1,4 @@
+use poise::serenity_prelude as serenity;
 use serenity::{
     all::{ClientBuilder, Context, EventHandler, GatewayIntents, Ready},
     async_trait,
@@ -20,8 +21,22 @@ async fn main() {
         | GatewayIntents::MESSAGE_CONTENT
         | GatewayIntents::GUILD_VOICE_STATES;
 
+    let framework = poise::Framework::builder()
+        .options(poise::FrameworkOptions {
+            commands: commands::all(),
+            ..Default::default()
+        })
+        .setup(|ctx, _ready, framework| {
+            Box::pin(async move {
+                poise::builtins::register_globally(ctx, &framework.options().commands).await?;
+                Ok(Data)
+            })
+        })
+        .build();
+
     let mut client = ClientBuilder::new(&bot_token, intents)
         .event_handler(Handler)
+        .framework(framework)
         .await
         .expect("Failed to log into the bot.");
 
@@ -32,3 +47,9 @@ async fn main() {
         );
     }
 }
+
+mod commands;
+
+pub type Error = Box<dyn std::error::Error + Send + Sync>;
+pub struct Data;
+pub type Command_Context<'a> = poise::Context<'a, Data, Error>;
