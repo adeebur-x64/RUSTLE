@@ -4,10 +4,11 @@ version = 4
 
 [[package]]
 name = "RUSTLE"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "dotenv",
  "poise",
+ "rand 0.10.5",
  "reqwest 0.13.5",
  "serde",
  "serenity",
